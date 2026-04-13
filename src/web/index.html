@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DietAI | Personal Recommendation Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">DietAI</div>
+            <div class="user-controls" id="userControls" style="display: none;">
+                <span id="userNameDisplay" style="color: var(--text-muted); font-size: 0.875rem;"></span>
+                <a href="#" class="nav-link" onclick="logout()">Logout</a>
+            </div>
+        </header>
+
+        <!-- Auth View -->
+        <div id="authView" class="view active animate-fade-in">
+            <div class="grid-2">
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <h1 style="font-size: 3.5rem; line-height: 1.1; margin-bottom: 1.5rem;">Intelligent <span style="color: var(--primary);">Diet Plans</span> Tailored for You.</h1>
+                    <p style="color: var(--text-muted); font-size: 1.125rem; margin-bottom: 2rem;">Save your profile, track your metrics, and get scientifically backed diet recommendations in seconds.</p>
+                </div>
+                
+                <div class="glass-card" id="loginFormCard">
+                    <h2 style="margin-bottom: 1.5rem;">Welcome Back</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="loginUsername" placeholder="Enter username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit">Sign In</button>
+                        <p style="text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.875rem;">
+                            Don't have an account? <a href="#" onclick="toggleAuth()" style="color: var(--primary); text-decoration: none;">Sign Up</a>
+                        </p>
+                    </form>
+                </div>
+
+                <div class="glass-card" id="signupFormCard" style="display: none;">
+                    <h2 style="margin-bottom: 1.5rem;">Create Account</h2>
+                    <form id="signupForm">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="signupUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="signupEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="signupPassword" required>
+                        </div>
+                        <button type="submit">Join Now</button>
+                        <p style="text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.875rem;">
+                            Already have an account? <a href="#" onclick="toggleAuth()" style="color: var(--primary); text-decoration: none;">Log In</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="view animate-fade-in">
+            <div class="grid-2">
+                <!-- Profile Section -->
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem;">Your Health Profile</h3>
+                    <form id="profileForm">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" id="age" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select id="gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Weight (kg)</label>
+                                <input type="number" step="0.1" id="weight_kg" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Height (cm)</label>
+                                <input type="number" id="height_cm" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Condition / Disease</label>
+                            <select id="disease_type">
+                                <option value="None">None</option>
+                                <option value="Diabetes">Diabetes</option>
+                                <option value="Hypertension">Hypertension</option>
+                                <option value="Obesity">Obesity</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Activity Level</label>
+                            <select id="activity_level">
+                                <option value="Sedentary">Sedentary</option>
+                                <option value="Moderate" selected>Moderate</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <button type="submit">Save & Update Profile</button>
+                    </form>
+                    
+                    <button id="getRecBtn" style="margin-top: 1rem; background: var(--secondary);">Generate New Diet Plan</button>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsView">
+                    <div class="glass-card" id="emptyResult">
+                        <div style="text-align: center; padding: 2rem;">
+                            <p style="color: var(--text-muted);">Completes your profile and click generate to see your diet plan.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="recommendationContent" style="display: none;">
+                        <h2 id="dietTypeTitle" style="color: var(--primary); margin-bottom: 0.5rem;"></h2>
+                        <p id="dietDesc" style="color: var(--text-muted); margin-bottom: 1.5rem;"></p>
+                        
+                        <div id="mealsList"></div>
+                        
+                        <div class="glass-card" style="margin-top: 2rem; padding: 1.5rem; border-color: rgba(46, 204, 113, 0.3);">
+                            <h4>Quick Tips</h4>
+                            <ul id="tipsList" style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--text-muted);"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- History Section -->
+            <div class="glass-card" style="margin-top: 3rem;">
+                <h3>History</h3>
+                <div id="historyTable" style="margin-top: 1rem;">
+                    <!-- History items will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
